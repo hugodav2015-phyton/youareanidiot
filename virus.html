@@ -1,0 +1,213 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>you are an idiot</title>
+  <style>
+    /* Estilos del cuerpo: Fondo negro y fuente serif */
+    body {
+      background-color: black; 
+      font-family: Georgia, "Times New Roman", Times, serif; /* Fuente serif como en la imagen */
+      color: white; /* Color principal del texto */
+      margin: 0;
+      padding: 0;
+      /* Centrado */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh; 
+      overflow: hidden;
+    }
+
+    .main-content-wrapper {
+        text-align: center;
+        /* La animación de parpadeo se aplica al contenedor principal */
+        animation: simple-blink 0.1s infinite;
+        color: white;
+    }
+
+    .main-text {
+      font-size: 5em; /* Tamaño grande */
+      font-weight: normal; /* No negrita */
+      margin-bottom: 30px; /* Separación del texto a las caras */
+      text-shadow: 0 0 5px white;
+    }
+
+    .face-container {
+        font-size: 5em; /* Tamaño grande para las caritas */
+        display: flex;
+        gap: 50px; /* Espacio entre las caritas */
+        justify-content: center;
+    }
+    
+    .face-style {
+        /* Usamos un caracter Unicode limpio para la carita */
+        color: white;
+        text-shadow: 0 0 5px white;
+    }
+
+
+    /* === Animación de parpadeo (Blanco -> Negro -> Blanco) === */
+    @keyframes simple-blink {
+      0% { color: white; text-shadow: 0 0 10px white; }
+      50% { color: black; text-shadow: none; } /* Parpadea a negro (fondo) */
+      100% { color: white; text-shadow: 0 0 10px white; }
+    }
+
+
+    /* Botones de control esenciales para la seguridad */
+    .controls {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      z-index: 100;
+    }
+
+    button {
+      padding: 8px 15px;
+      margin: 5px;
+      background-color: blue;
+      border: 2px solid white;
+      border-radius: 0; 
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: darkblue;
+    }
+
+    #closeWindows {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="main-content-wrapper">
+    <h1 class="main-text">you are an idiot</h1>
+    <div class="face-container">
+        <span class="face-style">&#9786;</span> 
+        <span class="face-style">&#9786;</span> 
+        <span class="face-style">&#9786;</span> 
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="openWindows">NO PRESIONAR</button>
+    <button id="closeWindows">Cerrar todas</button>
+  </div>
+
+  <audio id="song" loop>
+    <source src="https://cdn.pixabay.com/audio/2021/08/04/10-38-51-401.mp3" type="audio/mpeg" />
+    Your browser does not support the audio element.
+  </audio>
+
+  <script>
+    const song = document.getElementById("song");
+    const openBtn = document.getElementById("openWindows");
+    const closeBtn = document.getElementById("closeWindows");
+    let popups = [];
+    let intervalIds = [];
+
+    function randomIdiotColor() {
+      // Colores de pop-ups: Blanco, Negro, Azul, Rojo, Verde.
+      const colors = ["white", "black", "blue", "red", "lime"];
+      const r = Math.floor(Math.random() * colors.length);
+      return colors[r];
+    }
+
+    openBtn.addEventListener("click", () => {
+      
+      // === ALERTA SIMPLIFICADA ===
+      alert(
+        "¡ATENCIÓN! Si las ventanas no aparecen, permite las emergentes:\n\n" +
+        "1. Busca el ícono 🚫 o 🧩 en la barra de direcciones.\n" +
+        "2. Haz clic en él y selecciona 'Permitir siempre'.\n\n" +
+        "Pulsa Aceptar y si es necesario, haz clic en el botón principal de nuevo."
+      );
+
+      song.play();
+      closeBtn.style.display = "none";
+      popups = [];
+
+      // === CAMBIO REALIZADO: Ahora se intentan abrir 70 ventanas ===
+      for (let i = 0; i < 70; i++) {
+        const win = window.open(
+          "",
+          "_blank",
+          // Se ajusta ligeramente el desplazamiento para que no se superpongan tanto.
+          `width=250,height=150,left=${50 + i * 12},top=${50 + i * 8}` 
+        );
+
+        if (win) {
+          win.document.write(`
+            <html>
+            <head>
+              <title>you are an idiot</title>
+              <style>
+                body {
+                  background: black;
+                  color: white;
+                  font-family: Georgia, "Times New Roman", Times, serif;
+                  text-align: center;
+                  overflow: hidden;
+                }
+                .popup-content {
+                    font-size: 2em;
+                    font-weight: normal;
+                    animation: popup-blink 0.1s infinite;
+                    margin: 0;
+                    padding: 0;
+                }
+                @keyframes popup-blink {
+                  0% { color: white; }
+                  50% { color: black; }
+                  100% { color: white; }
+                }
+              </style>
+            </head>
+            <body>
+              <div class="popup-content">you are an idiot!</div>
+              <div class="popup-content">&#9786; &#9786; &#9786;</div>
+            </body>
+            </html>
+          `);
+          popups.push(win);
+        }
+      }
+
+      // Mostrar botón de cerrar después de 3 segundos
+      setTimeout(() => {
+        closeBtn.style.display = "inline-block";
+      }, 3000);
+
+      // Moverlas y cambiarles el color de fondo
+      popups.forEach((win, i) => {
+        const intervalId = setInterval(() => {
+          if (win && !win.closed) {
+            const x = 100 + Math.random() * 400;
+            const y = 100 + Math.random() * 300;
+            win.moveTo(x, y);
+            win.document.body.style.backgroundColor = randomIdiotColor();
+          }
+        }, 800);
+        intervalIds.push(intervalId);
+      });
+    });
+
+    closeBtn.addEventListener("click", () => {
+      song.pause();
+      popups.forEach(p => { if (p && !p.closed) p.close(); });
+      popups = [];
+      intervalIds.forEach(id => clearInterval(id));
+      intervalIds = [];
+      closeBtn.style.display = "none";
+    });
+  </script>
+</body>
+</html>
